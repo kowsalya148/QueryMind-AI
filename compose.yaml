@@ -1,0 +1,52 @@
+services:
+  app-db:
+    image: postgres:16
+    container_name: querymind-app-db
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_USER: querymind_app_admin
+      POSTGRES_PASSWORD: ${APP_DB_ADMIN_PASSWORD}
+      POSTGRES_DB: querymind_app
+      QUERYMIND_APP_PASSWORD: ${APP_DB_USER_PASSWORD}
+
+    ports:
+      - "127.0.0.1:5434:5432"
+
+    volumes:
+      - app_db_data:/var/lib/postgresql/data
+      - ./database/init_app.sql:/docker-entrypoint-initdb.d/01-init_app.sql:ro
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U querymind_app_admin -d querymind_app"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  analytics-db:
+    image: postgres:16
+    container_name: querymind-analytics-db
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_USER: querymind_analytics_admin
+      POSTGRES_PASSWORD: ${ANALYTICS_DB_ADMIN_PASSWORD}
+      POSTGRES_DB: querymind_analytics
+      QUERYMIND_READER_PASSWORD: ${ANALYTICS_DB_READER_PASSWORD}
+
+    ports:
+      - "127.0.0.1:5435:5432"
+
+    volumes:
+      - analytics_db_data:/var/lib/postgresql/data
+      - ./database/init_analytics.sql:/docker-entrypoint-initdb.d/01-init_analytics.sql:ro
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U querymind_analytics_admin -d querymind_analytics"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  app_db_data:
+  analytics_db_data:
